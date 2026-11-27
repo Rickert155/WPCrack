@@ -1,0 +1,7 @@
+__author__ = "Ricker155"
+__author_url__ = "https://github.com/Rickert155/"
+__author_email__ = "maksim@webcadev.ru"
+__project__ = "WPCrack"
+__project_url__ = "https://github.com/Rickert155/WPCrack"
+__version__ = "0.0.1"
+__license__ = "WTFPL v2"
