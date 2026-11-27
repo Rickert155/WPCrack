@@ -42,6 +42,32 @@ def init_project():
                 f"| {GREEN}Create settings: {SETTINGS_FILE}{RESET}"
                 )
 
+def get_proxy():
+    try:
+        with open(SETTINGS_FILE, "r") as file:
+            data = json.load(file)
+
+        proxy_info = data["proxy"]["protocol"]
+        proxy = {}
+        try:
+            proxy["host"] = proxy_info.split("://")[1].split(":")[0]
+            proxy["port"] = proxy_info.split("://")[1].split(":")[1]
+            return proxy
+        except Exception as err:
+            print(f"| {BOLD}Error get proxy{RESET}: {RED}{err}{RESET}")
+            return None
+            
+    except Exception as err:
+        print(f"| {BOLD}Error get proxy{RESET}: {RED}{err}{RESET}")
+        return None
+    
+def update_url(url:str):
+    """fix source url - add protocol and delete last '/' """
+    if not url.startswith("https://") and not url.startswith("http://"):
+        url = f"https://{url}"
+    if url.endswith("/"):
+        url = url[:-1]
+    return url
 
 def divide_line():
     terminal_size = int(shutil.get_terminal_size().columns)
