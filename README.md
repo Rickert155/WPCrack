@@ -14,6 +14,39 @@
 - Firefox
 - Python3 
 
+### Добавление прокси
+Инструмент поддерживает прокси socks5  
+
+При первом запуске будет создана директория **~/.config/wpcrack** и в нее будет добавлен файл **settings.json** с дефолтными настройками прокси:
+```json
+{
+    "proxy": {
+        "schema": "https",
+        "protocol": "socks5h://127.0.0.1:1080"
+    }
+}
+```
+Прокси будет использоваться в Selenium. Для работы без прокси значения ключей *schema* и *protocol* стоит оставить пустыми. В таком случае прокси использоваться не будет.  
+
+### Обновление полей login/password
+По умолчанию поля **login** и **password** имеют *name* **log** и **pwd**. Если на тестируемом веб-приложении поля отличаются - необходимо внести правки в *settings.json*.
+```json
+{
+    "fields":{
+        "login":"log",
+        "password":"pwd",
+        "submit":"wp-submit"
+    }
+}
+```
+### Headless режим
+По умолчанию **headless** режим включен. Для отключения **headless** режима необходимо установить значение **False** для ключа **headless**.
+```json
+{
+    "headless":false
+}
+```
+
 ## License
 ![wtfpl license logo](https://www.wtfpl.net/wp-content/uploads/2012/12/wtfpl-badge-2-64x15.png)  
 ```sh

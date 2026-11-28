@@ -34,13 +34,44 @@ def init_project():
                 "proxy":{
                     "schema":"https",
                     "protocol":"socks5h://127.0.0.1:1080"
-                    }
+                    },
+                "fields":{
+                    "login":"log",
+                    "password":"pwd",
+                    "login_error":"login_error",
+                    "submit":"wp-submit"
+                    },
+                "headless":True
                 }
         with open(SETTINGS_FILE, "w") as file:
             json.dump(data, file, indent=4)
         print(
                 f"| {GREEN}Create settings: {SETTINGS_FILE}{RESET}"
                 )
+
+def get_wordlist(wordlist_file:str):
+    if not os.path.exists(wordlist_file):
+        return None
+    wordlist = set()
+    with open(wordlist_file, "r", encoding="utf-8") as file:
+        for line in file.readlines():
+            wordlist.add(line.strip())
+    return list(wordlist)
+
+
+def get_form_fields():
+    try:
+        with open(SETTINGS_FILE, "r") as file:
+            data = json.load(file)
+        return data["fields"]
+    except Exception as err:
+        print(f"| {BOLD}Error get fields{RESET}: {RED}{err}{RESET}")
+        data = {}
+        data["login"] = "log"
+        data["password"] = "pwd"
+        data["submit"] = "wp-submit"
+        data["login_error"] = "login_error"
+        return data
 
 def get_proxy():
     try:
@@ -60,6 +91,15 @@ def get_proxy():
     except Exception as err:
         print(f"| {BOLD}Error get proxy{RESET}: {RED}{err}{RESET}")
         return None
+
+def get_mode():
+    try:
+        with open(SETTINGS_FILE, "r") as file:
+            data = json.load(file)
+        headless = data["headless"]
+        return headless
+    except Exception as err:
+        print(f"| {BOLD}Error get mode: {RED}{err}{RESET}")
     
 def update_url(url:str):
     """fix source url - add protocol and delete last '/' """
