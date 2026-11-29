@@ -9,7 +9,7 @@ COMMANDS = {
             "args":["--url", "--users"],
             "description":"Check users by wordlist.",
             "template":(
-                "python3 -m wpcrack --url=http://example.com "
+                "python3 -m wpcrack --url=http://example.com/wp-login.php "
                 "--users=wordlist.txt"
                 ),
             "module":check_users
@@ -18,7 +18,7 @@ COMMANDS = {
             "args":["--url", "--user", "--passwords", "--workers"],
             "description":"Brute force login page",
             "template":(
-                "python3 -m wpcrack --url=http://example.com "
+                "python3 -m wpcrack --url=http://example.com/wp-login.php "
                 "--user=admin --passwords=wordlist.txt "
                 "--workers=10"
                 ),

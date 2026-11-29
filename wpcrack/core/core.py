@@ -1,6 +1,7 @@
 import os
 import json
 import shutil
+import time
 from __init__ import (
         __author__, 
         __project__,
@@ -14,6 +15,7 @@ HOME_DIR = os.environ["HOME"]
 CONFIG_DIR = f"{HOME_DIR}/.config"
 PROJECT_DIR = f"{CONFIG_DIR}/wpcrack"
 LOG_DIR = f"{PROJECT_DIR}/logs"
+LOG_PATH = f"{LOG_DIR}/wpcrack.log"
 SETTINGS_FILE = f"{PROJECT_DIR}/settings.json"
 
 def init_project():
@@ -49,6 +51,15 @@ def init_project():
                 f"| {GREEN}Create settings: {SETTINGS_FILE}{RESET}"
                 )
 
+def current_time():
+    return time.strftime("%d/%m/%Y %H:%M:%S")
+
+def log_info(info:str):
+    c_time = current_time()
+    with open(LOG_PATH, "a+") as file:
+        file.write(f"[{c_time}] {info}\n")
+
+
 def get_wordlist(wordlist_file:str):
     if not os.path.exists(wordlist_file):
         return None
@@ -57,7 +68,6 @@ def get_wordlist(wordlist_file:str):
         for line in file.readlines():
             wordlist.add(line.strip())
     return list(wordlist)
-
 
 def get_form_fields():
     try:
