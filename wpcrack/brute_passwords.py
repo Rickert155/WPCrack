@@ -1,7 +1,7 @@
 import sys
 from wpcrack.core.colors import *
 
-def brute_force(data:dict[str]):
+def brute_passwords(data:dict[str]):
     url = data["--url"]
     user = data["--user"]
     passwords_file = data["--passwords"]

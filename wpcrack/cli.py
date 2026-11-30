@@ -1,20 +1,20 @@
 import sys
 from wpcrack.core.core import init_project, greeting
 from wpcrack.core.colors import *
-from wpcrack.check_users import check_users
-from wpcrack.brute import brute_force
+from wpcrack.brute_users import brute_users
+from wpcrack.brute_passwords import brute_passwords
 
 COMMANDS = {
-        "check-users":{
+        "brute-users":{
             "args":["--url", "--users"],
             "description":"Check users by wordlist.",
             "template":(
                 "python3 -m wpcrack --url=http://example.com/wp-login.php "
                 "--users=wordlist.txt"
                 ),
-            "module":check_users
+            "module":brute_users
             },
-        "brute-force":{
+        "brute-passwords":{
             "args":["--url", "--user", "--passwords", "--workers"],
             "description":"Brute force login page",
             "template":(
@@ -22,7 +22,7 @@ COMMANDS = {
                 "--user=admin --passwords=wordlist.txt "
                 "--workers=10"
                 ),
-            "module":brute_force
+            "module":brute_passwords
             }
         }
 

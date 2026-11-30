@@ -47,6 +47,9 @@
 }
 ```
 
+### Логирование
+Логи попыток запросов и ошибки фиксируются в **~/.config/wpcrack/logs/wpcrack.log**
+
 ## License
 ![wtfpl license logo](https://www.wtfpl.net/wp-content/uploads/2012/12/wtfpl-badge-2-64x15.png)  
 ```sh

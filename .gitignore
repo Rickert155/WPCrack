@@ -3,3 +3,5 @@
 **/__pycache__/*
 **/venv/*
 trash/
+*.txt
+!requirements.txt

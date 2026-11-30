@@ -50,6 +50,15 @@ def init_project():
         print(
                 f"| {GREEN}Create settings: {SETTINGS_FILE}{RESET}"
                 )
+def recording_user(file_name:str, user:str):
+    users = []
+    if os.path.exists(file_name):
+        with open(file_name, "r") as file:
+            for exist_user in file.readlines():
+                users.append(exist_user.strip())
+    if user not in users:
+        with open(file_name, "a+") as file:
+            file.write(f"{user}\n")
 
 def current_time():
     return time.strftime("%d/%m/%Y %H:%M:%S")
