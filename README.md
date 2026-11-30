@@ -50,6 +50,20 @@
 ### Логирование
 Логи попыток запросов и ошибки фиксируются в **~/.config/wpcrack/logs/wpcrack.log**
 
+### Как использовать
+Для начала необходимо выяснить, какие есть пользователи.  
+
+**Активный метод выявление пользователей**  
+```sh
+python3 -m wpcrack brute-users \
+         --url=https://example.com/wp-login.php \
+         --users=users.txt
+```
+**brute-users** перебирает имена пользователей из словаря.  
+
+**Пассивный метод выявления пользователей**  
+> на стадии разработки и тестирования
+
 ## License
 ![wtfpl license logo](https://www.wtfpl.net/wp-content/uploads/2012/12/wtfpl-badge-2-64x15.png)  
 ```sh
