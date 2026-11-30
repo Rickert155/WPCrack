@@ -7,3 +7,5 @@ trigger_waf = [
         "Verifying that you are not a robot",
         "Vercel Security Checkpoint"
         ]
+
+error_429 = "429 Too Many Requests"

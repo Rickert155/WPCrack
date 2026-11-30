@@ -19,7 +19,6 @@ import time
 from wpcrack.core.colors import *
 from wpcrack.core.core import (
         update_url, 
-        get_form_fields, 
         get_wordlist, 
         divide_line,
         get_mode,
@@ -33,7 +32,8 @@ from wpcrack.triggers import (
         trigger_user_unknown, 
         trigger_user_known,
         trigger_incorrect_password,
-        trigger_waf
+        trigger_waf,
+        error_429
         )
 from selenium.webdriver.common.by import By
 
@@ -84,6 +84,9 @@ def brute_users(data:dict[str]):
                 error = driver.find_element(By.ID, login_error).text
             except Exception as err:
                 page_source = driver.page_source
+                if error_429 in page_source:
+                    sys.exit(f"| {RED}{error_429}{RESET}")
+                    log_info(info=error_429)
                 if user not in page_source:
                     sys.exit(f"| {RED}unknown error...{RESET}")
                 else:
