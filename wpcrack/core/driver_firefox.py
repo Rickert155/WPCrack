@@ -1,9 +1,9 @@
-from wpcrack.core.core import get_proxy, get_mode
+from wpcrack.core.core import get_proxy_browser, get_mode
 from selenium import webdriver
 from selenium.webdriver.firefox.options import Options
 
 def driver_firefox():
-    proxy = get_proxy()
+    proxy = get_proxy_browser()
     headless = get_mode()
     
     options = Options()

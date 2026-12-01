@@ -113,7 +113,7 @@ def get_form_fields():
         data["login_error"] = "login_error"
         return data
 
-def get_proxy():
+def get_proxy_browser():
     try:
         with open(SETTINGS_FILE, "r") as file:
             data = json.load(file)
@@ -128,6 +128,18 @@ def get_proxy():
             print(f"| {BOLD}Error get proxy{RESET}: {RED}{err}{RESET}")
             return None
             
+    except Exception as err:
+        print(f"| {BOLD}Error get proxy{RESET}: {RED}{err}{RESET}")
+        return None
+
+def get_proxy_requests():
+    try:
+        with open(SETTINGS_FILE, "r") as file:
+            data = json.load(file)
+
+        proxy_info = data["proxy"]
+        proxy = {proxy_info["schema"]:proxy_info["protocol"]}
+        return proxy
     except Exception as err:
         print(f"| {BOLD}Error get proxy{RESET}: {RED}{err}{RESET}")
         return None
@@ -164,10 +176,12 @@ def send_form(driver, user:str, password:str):
         login_input.send_keys(user)
         password_input.send_keys(password)
         submit_input.click()
+        
+        return driver
     except Exception as err:
         print(f"| {RED}Error send form: {err}{RESET}")
         log_info(info=err)
-    finally:
+        
         return driver
 
 def divide_line():
