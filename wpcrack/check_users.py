@@ -88,6 +88,9 @@ def check_wp_users(url:str):
                 recording_user(name=name, slug=slug, link=link, _id=_id)
                 user_info = {"name":name, "slug":slug, "link":link, "id":_id}
                 FOUND_USERS.append(user_info)
+            if len(FOUND_USERS) != 0:
+                users = [user["name"] for user in FOUND_USERS]
+                print(f"| {GREEN}{users}{RESET}")
         except KeyboardInterrupt as err:
             print(f"| {RED}{err}{RESET}")
             log_info(info=f"{full_url} {err}")
@@ -142,7 +145,7 @@ def brute_user_id(url:str):
         list_urls.append(full_url)
     
     with ThreadPoolExecutor(max_workers=WORKERS) as executor:
-        executor.map(check_id, list_urls)
+        list(executor.map(check_id, list_urls))
 
 def check_users(data:dict[str]):
     global RESULT_FILE, WORKERS
