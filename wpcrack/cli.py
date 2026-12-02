@@ -17,10 +17,10 @@ COMMANDS = {
             "module":brute_users
             },
         "check-users":{
-            "args":["--url"],
+            "args":["--url", "--workers"],
             "description":"Check users by api WordPress",
             "template":(
-                "python3 -m wpcrack check-users --url=https://example.com"
+                "python3 -m wpcrack check-users --url=https://example.com --workers=10"
                 ),
             "module":check_users
             },

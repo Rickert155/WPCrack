@@ -16,8 +16,10 @@
 import os
 import requests
 import json
+import sys
 from wpcrack.core.colors import *
 from wpcrack.core.core import update_url, get_proxy_requests, log_info, divide_line
+from concurrent.futures import ThreadPoolExecutor
 
 HEADERS = {
         "User-Agent":(
@@ -31,6 +33,9 @@ HEADERS = {
 PROXY = get_proxy_requests()
 
 RESULT_FILE = ""
+
+FOUND_USERS = []
+WORKERS = 20
 
 def recording_user(name:str, slug:str, _id:int, link:link):
     if not os.path.exists(RESULT_FILE):
@@ -52,7 +57,8 @@ def recording_user(name:str, slug:str, _id:int, link:link):
 
 
 def check_wp_users(url:str):
-    full_url = f"{url}/wp-json/wp/v2/users"
+    global FOUND_USERS
+    full_url = f"{url}/index.php?rest_route=/wp/v2/users"
     
     try:
         response = requests.get(full_url, proxies=PROXY, headers=HEADERS)
@@ -72,13 +78,16 @@ def check_wp_users(url:str):
                 link = user.get("link")
                 print(
                         f"|{divide_line()[:-1]}\n"
-                        f"| {GREEN}USER {BOLD}{count_user}{RESET}\n"
+                        f"| {GREEN}USER {BOLD}{count_user}{RESET} "
+                        f"{YELLOW}(check {full_url}){RESET}\n"
                         f"| {BLUE}name{RESET}: {RED}{BOLD}{name}{RESET}\n"
                         f"| {BLUE}slug{RESET}: {RED}{BOLD}{slug}{RESET}\n"
                         f"| {BLUE}id{RESET}: {RED}{BOLD}{_id}{RESET}\n"
                         f"| {BLUE}link{RESET}: {RED}{BOLD}{link}{RESET}"
                         )
                 recording_user(name=name, slug=slug, link=link, _id=_id)
+                user_info = {"name":name, "slug":slug, "link":link, "id":_id}
+                FOUND_USERS.append(user_info)
         except KeyboardInterrupt as err:
             print(f"| {RED}{err}{RESET}")
             log_info(info=f"{full_url} {err}")
@@ -88,24 +97,82 @@ def check_wp_users(url:str):
         print(f"| {RED}{err}{RESET}")
         log_info(info=f"{full_url} {err}")
         return None
+
+def check_id(url):
+    try:
+        response = requests.get(url, headers=HEADERS, proxies=PROXY)
+        status_code = response.status_code
+        print(
+                f"| {GREEN}{url}{RESET} [{BOLD}{status_code}{RESET}]",
+                end="\r"
+                )
+        if status_code == 200:
+            try:
+                result = response.json()
+                name = result.get("name")
+                slug = result.get("slug")
+                _id = result.get("id")
+                link = result.get("link")
+                
+                print(
+                        f"|{divide_line()[:-1]}\n"
+                        f"| check {YELLOW}{url}{RESET}"
+                        f"| {BLUE}name{RESET}: {RED}{BOLD}{name}{RESET}\n"
+                        f"| {BLUE}slug{RESET}: {RED}{BOLD}{slug}{RESET}\n"
+                        f"| {BLUE}id{RESET}: {RED}{BOLD}{_id}{RESET}\n"
+                        f"| {BLUE}link{RESET}: {RED}{BOLD}{link}{RESET}"
+                        )
+                user_info = {"name":name, "slug":slug, "link":link, "id":_id}
+                if user_info not in FOUND_USERS:FOUND_USERS.append(user_info)
+
+            except Exception as err:
+                print(f"| {RED}{err}{RESET}")
+
+    except Exception as err:
+        print(f"| {RED}{err}{RESET}")
     
+def brute_user_id(url:str):
+    api_url = f"{url}/index.php?rest_route=/wp/v2/users"
+    max_count = 100
+
+    list_urls = []
+
+    for count in range(max_count+1):
+        full_url = f"{api_url}/{count}"
+        list_urls.append(full_url)
+    
+    with ThreadPoolExecutor(max_workers=WORKERS) as executor:
+        executor.map(check_id, list_urls)
 
 def check_users(data:dict[str]):
-    global RESULT_FILE
+    global RESULT_FILE, WORKERS
 
-    url = data["--url"]
-    url = update_url(url=url)
+    try:
+        url = data["--url"]
+        workers = data["--workers"]
+
+        try:
+            WORKERS = int(workers)
+        except Exception as err:
+            sys.exit(f"| {RED}{err}{RESET}")
+
+        print(
+                f"| {GREEN}URL{RESET}:      {BOLD}{url}{RESET}\n"
+                f"| {GREEN}Workers{RESET}:  {BOLD}{WORKERS}{RESET}\n"
+                f"|{divide_line()[:-1]}"
+                )
+
+        RESULT_FILE = f"{url.split("://")[1]}-check-users.json"
+        RESULT_FILE = RESULT_FILE.replace("/", "--")
+        if os.path.exists(RESULT_FILE):os.remove(RESULT_FILE)
+
+        response = requests.get(url, proxies=PROXY, headers=HEADERS)
+        status_code = response.status_code
+        print(f"| {GREEN}URL {BOLD}{url}{RESET} [{BOLD}{status_code}{RESET}]")
     
-    RESULT_FILE = f"{url.split("://")[1]}-check-users.json"
-    RESULT_FILE = RESULT_FILE.replace("/", "--")
-    if os.path.exists(RESULT_FILE):os.remove(RESULT_FILE)
+        check_wp_users(url=url)
+        if len(FOUND_USERS) == 0:
+            brute_user_id(url=url)
+    except KeyboardInterrupt:
+        sys.exit(f"{RED}\nExit...{RESET}")
 
-    response = requests.get(url, proxies=PROXY, headers=HEADERS)
-    status_code = response.status_code
-    print(f"| {GREEN}URL {BOLD}{url}{RESET} [{BOLD}{status_code}{RESET}]")
-
-    check_wp_users(url=url)
-
-
-
-    
