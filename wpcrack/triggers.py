@@ -1,4 +1,4 @@
-trigger_user_unknown = [
+trigger_silent_form = [
         "ERROR: The username or password you entered is incorrect. Lost your password?"
         ]
 trigger_user_known = [
