@@ -14,7 +14,8 @@ trigger_incorrect_password = [
 trigger_waf = [
         "Verifying that you are not a robot",
         "Vercel Security Checkpoint",
-        "BlogVault Firewall"
+        "BlogVault Firewall",
+        "Wordfence"
         ]
 
 app_errors = [

@@ -58,6 +58,10 @@ def recording_user(name:str, slug:str, _id:int, link:link):
 
 def check_wp_users(url:str):
     global FOUND_USERS
+    print(
+            f"|{divide_line()[:-1]}\n"
+            f"| {BLUE}{BOLD}Check users list{RESET}"
+          )
     full_url = f"{url}/index.php?rest_route=/wp/v2/users"
     
     try:
@@ -90,7 +94,10 @@ def check_wp_users(url:str):
                 FOUND_USERS.append(user_info)
             if len(FOUND_USERS) != 0:
                 users = [user["name"] for user in FOUND_USERS]
-                print(f"| {GREEN}{users}{RESET}")
+                print(
+                        f"|{divide_line()[:-1]}\n"
+                        f"| {BOLD}USERS{RESET}: {GREEN}{BOLD}{users}{RESET}"
+                        )
         except KeyboardInterrupt as err:
             print(f"| {RED}{err}{RESET}")
             log_info(info=f"{full_url} {err}")
@@ -130,11 +137,70 @@ def check_id(url):
 
             except Exception as err:
                 print(f"| {RED}{err}{RESET}")
+        
 
     except Exception as err:
         print(f"| {RED}{err}{RESET}")
+
+def processing_post(content:dict[str]):
+    authors = set()
+    link = None
+
+    yoast_head_json = content.get("yoast_head_json")
+    if yoast_head_json:
+        yoast_author = yoast_head_json.get("author")
+        if yoast_author:authors.add(yoast_author)
+    
+    excerpt_author = content.get("excerpt").get("author")
+    if excerpt_author:authors.add(excerpt_author)
+
+    try:
+        link = content.get("_links").get("author")[0].get("href")
+    except TypeError:
+        pass
+
+    print(
+            f"| {GREEN}authors{RESET}:  {BOLD}{authors}{RESET}\n"
+            f"| {GREEN}link{RESET}:     {BOLD}{link}{RESET}"
+            )
+
+def brute_post_id(url:str):
+    print(
+            f"|{divide_line()[:-1]}\n"
+            f"| {BLUE}{BOLD}Check posts id{RESET}"
+            )
+    api_url = f"{url}/index.php?rest_route=/wp/v2/posts"
+
+    try:
+        posts_list = []
+        response = requests.get(api_url, proxies=PROXY, headers=HEADERS)
+        status_code = response.status_code
+        if status_code == 200:
+            posts = response.json()
+            len_list_posts = len(posts)
+            for count_post, post in enumerate(posts, start=1):
+                post_id = post["id"]
+                full_url = f"{api_url}/{post_id}"
+                posts_list.append(full_url)
+                print(f"| [{count_post}/{len_list_posts}]{GREEN}{full_url}{RESET}")
+                response = requests.get(full_url, proxies=PROXY, headers=HEADERS)
+                status_code == response.status_code
+                if status_code != 200:
+                    print(f"| {RED}{full_url} [{status_code}]{RESET}")
+                    continue
+                post_info = response.json()
+                processing_post(content=post_info)
+               
+        else:
+            print(f"| {RED}{api_url} [{status_code}]{RESET}")
+    except Exception as err:
+        print(f"| {RED}Error get posts: {err}{RESET}")
     
 def brute_user_id(url:str):
+    print(
+            f"|{divide_line()[:-1]}\n"
+            f"| {BLUE}{BOLD}Check users id{RESET}"
+            )
     api_url = f"{url}/index.php?rest_route=/wp/v2/users"
     max_count = 100
 
@@ -174,8 +240,8 @@ def check_users(data:dict[str]):
         print(f"| {GREEN}URL {BOLD}{url}{RESET} [{BOLD}{status_code}{RESET}]")
     
         check_wp_users(url=url)
-        if len(FOUND_USERS) == 0:
-            brute_user_id(url=url)
+        brute_user_id(url=url)
+        brute_post_id(url=url)
     except KeyboardInterrupt:
         sys.exit(f"{RED}\nExit...{RESET}")
 

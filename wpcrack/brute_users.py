@@ -110,7 +110,8 @@ def brute_users(data:dict[str]):
                 "[USER]", user
                 ) for trigger in trigger_user_known]
             if any(trigger in error for trigger in triggers):
-                print(f"| {RED}User not found: {BOLD}{user}{RESET}")
+                #print(f"| {RED}User not found: {BOLD}{user}{RESET}")
+                pass
             
             triggers = [trigger.replace(
                 "[USER]", user
